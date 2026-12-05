@@ -1,0 +1,65 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+        <h1 class="text-3xl font-bold">Welcome back, <span class="gradient-text">{{ user.first_name or user.username }}</span></h1>
+        <p class="text-slate-400 mt-1">Manage your portfolio content, media files, and incoming messages.</p>
+    </div>
+    <a href="/admin/profile" class="px-5 py-2.5 rounded-full btn-primary text-sm font-medium self-start">
+        <i class="fas fa-edit mr-2"></i>Edit Profile
+    </a>
+</div>
+
+<!-- Stats Grid -->
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-10">
+    <a href="/admin/experiences" class="p-5 bg-darker border border-slate-800 rounded-xl hover:border-primary transition">
+        <p class="text-slate-400 text-xs uppercase tracking-wider">Experiences</p>
+        <p class="text-3xl font-bold mt-2 text-primary">{{ stats.experiences }}</p>
+    </a>
+    <a href="/admin/skills" class="p-5 bg-darker border border-slate-800 rounded-xl hover:border-primary transition">
+        <p class="text-slate-400 text-xs uppercase tracking-wider">Skills</p>
+        <p class="text-3xl font-bold mt-2 text-primary">{{ stats.skills }}</p>
+    </a>
+    <a href="/admin/tools" class="p-5 bg-darker border border-slate-800 rounded-xl hover:border-primary transition">
+        <p class="text-slate-400 text-xs uppercase tracking-wider">Tools</p>
+        <p class="text-3xl font-bold mt-2 text-primary">{{ stats.tools }}</p>
+    </a>
+    <a href="/admin/projects" class="p-5 bg-darker border border-slate-800 rounded-xl hover:border-primary transition">
+        <p class="text-slate-400 text-xs uppercase tracking-wider">Projects</p>
+        <p class="text-3xl font-bold mt-2 text-primary">{{ stats.projects }}</p>
+    </a>
+    <a href="/admin/projects" class="p-5 bg-darker border border-slate-800 rounded-xl hover:border-primary transition">
+        <p class="text-slate-400 text-xs uppercase tracking-wider">Technologies</p>
+        <p class="text-3xl font-bold mt-2 text-secondary">{{ stats.technologies }}</p>
+    </a>
+    <a href="/admin/contacts" class="p-5 bg-darker border border-slate-800 rounded-xl hover:border-primary transition">
+        <p class="text-slate-400 text-xs uppercase tracking-wider">Messages</p>
+        <p class="text-3xl font-bold mt-2 text-emerald-400">{{ stats.contacts }}</p>
+    </a>
+</div>
+
+<!-- Recent Contact Messages -->
+<div class="bg-darker border border-slate-800 rounded-2xl p-6">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-bold">Recent Contact Messages</h2>
+        <a href="/admin/contacts" class="text-sm text-primary hover:underline">View all</a>
+    </div>
+    {% if recent_contacts %}
+    <div class="space-y-4">
+        {% for c in recent_contacts %}
+        <div class="p-4 bg-slate-900/70 border border-slate-800 rounded-xl">
+            <div class="flex flex-wrap justify-between gap-2 mb-1">
+                <span class="font-semibold">{{ c.subject }}</span>
+                <span class="text-xs text-slate-400">{{ c.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+            </div>
+            <p class="text-xs text-primary mb-2">{{ c.name }} &lt;{{ c.email }}&gt;</p>
+            <p class="text-sm text-slate-300">{{ c.message }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-slate-400 text-sm">No contact messages yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

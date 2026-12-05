@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-6">Contact <span class="gradient-text">Messages</span></h1>
+
+<div class="space-y-4">
+    {% for c in contacts %}
+    <div class="bg-darker border border-slate-800 rounded-2xl p-6">
+        <div class="flex flex-wrap justify-between items-start gap-4 mb-3">
+            <div>
+                <h3 class="text-lg font-bold">{{ c.subject }}</h3>
+                <p class="text-sm text-primary">{{ c.name }} &lt;<a href="mailto:{{ c.email }}" class="hover:underline">{{ c.email }}</a>&gt;</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="text-xs text-slate-400">{{ c.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</span>
+                <form action="/admin/contacts/{{ c.id }}/delete" method="POST">
+                    <button type="submit" onclick="return confirm('Delete this message?')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-xs">Delete</button>
+                </form>
+            </div>
+        </div>
+        <p class="text-slate-300 text-sm whitespace-pre-line">{{ c.message }}</p>
+    </div>
+    {% else %}
+    <div class="bg-darker border border-slate-800 rounded-2xl p-8 text-center text-slate-400">
+        No messages received yet.
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

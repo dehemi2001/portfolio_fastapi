@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin{% endblock %} | Portfolio Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0ea5e9',
+                        secondary: '#7e22ce',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark text-slate-200 min-h-screen">
+    <div class="flex flex-col md:flex-row min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-full md:w-64 bg-darker border-b md:border-b-0 md:border-r border-slate-800 p-6 flex flex-col justify-between">
+            <div>
+                <a href="/admin" class="text-2xl font-bold gradient-text block mb-8">Portfolio Admin</a>
+                <nav class="space-y-2">
+                    <a href="/admin" class="flex items-center gap-3 px-4 py-2.5 rounded-lg transition {% if active_nav == 'dashboard' %}bg-primary/20 text-primary font-medium{% else %}text-slate-300 hover:bg-slate-800{% endif %}">
+                        <i class="fas fa-chart-pie w-5"></i> Dashboard
+                    </a>
+                    <a href="/admin/profile" class="flex items-center gap-3 px-4 py-2.5 rounded-lg transition {% if active_nav == 'profile' %}bg-primary/20 text-primary font-medium{% else %}text-slate-300 hover:bg-slate-800{% endif %}">
+                        <i class="fas fa-user-circle w-5"></i> Profile & CV
+                    </a>
+                    <a href="/admin/experiences" class="flex items-center gap-3 px-4 py-2.5 rounded-lg transition {% if active_nav == 'experiences' %}bg-primary/20 text-primary font-medium{% else %}text-slate-300 hover:bg-slate-800{% endif %}">
+                        <i class="fas fa-briefcase w-5"></i> Experiences
+                    </a>
+                    <a href="/admin/skills" class="flex items-center gap-3 px-4 py-2.5 rounded-lg transition {% if active_nav == 'skills' %}bg-primary/20 text-primary font-medium{% else %}text-slate-300 hover:bg-slate-800{% endif %}">
+                        <i class="fas fa-sliders-h w-5"></i> Skills
+                    </a>
+                    <a href="/admin/tools" class="flex items-center gap-3 px-4 py-2.5 rounded-lg transition {% if active_nav == 'tools' %}bg-primary/20 text-primary font-medium{% else %}text-slate-300 hover:bg-slate-800{% endif %}">
+                        <i class="fas fa-tools w-5"></i> Tools
+                    </a>
+                    <a href="/admin/projects" class="flex items-center gap-3 px-4 py-2.5 rounded-lg transition {% if active_nav == 'projects' %}bg-primary/20 text-primary font-medium{% else %}text-slate-300 hover:bg-slate-800{% endif %}">
+                        <i class="fas fa-folder-open w-5"></i> Projects
+                    </a>
+                    <a href="/admin/contacts" class="flex items-center gap-3 px-4 py-2.5 rounded-lg transition {% if active_nav == 'contacts' %}bg-primary/20 text-primary font-medium{% else %}text-slate-300 hover:bg-slate-800{% endif %}">
+                        <i class="fas fa-envelope w-5"></i> Messages
+                    </a>
+                </nav>
+            </div>
+            <div class="mt-8 pt-6 border-t border-slate-800 space-y-2">
+                <a href="/" target="_blank" class="flex items-center gap-3 px-4 py-2 rounded-lg text-slate-300 hover:bg-slate-800 transition text-sm">
+                    <i class="fas fa-external-link-alt w-5"></i> View Portfolio
+                </a>
+                <a href="/docs" target="_blank" class="flex items-center gap-3 px-4 py-2 rounded-lg text-slate-300 hover:bg-slate-800 transition text-sm">
+                    <i class="fas fa-code w-5"></i> Swagger API Docs
+                </a>
+                <form action="/admin/logout" method="POST">
+                    <button type="submit" class="w-full flex items-center gap-3 px-4 py-2 rounded-lg text-rose-400 hover:bg-rose-500/10 transition text-sm text-left">
+                        <i class="fas fa-sign-out-alt w-5"></i> Logout ({{ user.username }})
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="flex-1 p-6 md:p-10 max-w-6xl">
+            {% if msg %}
+            <div class="mb-6 p-4 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-sm">
+                <i class="fas fa-check-circle mr-2"></i>{{ msg }}
+            </div>
+            {% endif %}
+            {% if error %}
+            <div class="mb-6 p-4 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-sm">
+                <i class="fas fa-exclamation-circle mr-2"></i>{{ error }}
+            </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

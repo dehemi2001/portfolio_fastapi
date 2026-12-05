@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0ea5e9',
+                        secondary: '#7e22ce',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark text-slate-200 min-h-screen flex items-center justify-center p-6">
+    <div class="w-full max-w-md bg-darker border border-slate-800 rounded-2xl p-8 shadow-2xl">
+        <h1 class="text-3xl font-bold gradient-text mb-2">Portfolio Admin</h1>
+        <p class="text-slate-400 text-sm mb-6">Sign in to manage your dynamic portfolio content.</p>
+
+        {% if error %}
+        <div class="mb-4 p-3 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-sm">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form action="/admin/login" method="POST" class="space-y-4">
+            <div>
+                <label class="block text-sm text-slate-300 mb-1">Username</label>
+                <input type="text" name="username" required autofocus
+                    class="w-full p-3 rounded-lg contact-input focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-sm text-slate-300 mb-1">Password</label>
+                <input type="password" name="password" required
+                    class="w-full p-3 rounded-lg contact-input focus:outline-none">
+            </div>
+            <button type="submit" class="w-full py-3 rounded-full btn-primary font-medium mt-2">
+                Sign In
+            </button>
+        </form>
+
+        <div class="mt-6 text-center">
+            <a href="/" class="text-sm text-slate-400 hover:text-primary transition">← Back to Portfolio</a>
+        </div>
+    </div>
+</body>
+</html>

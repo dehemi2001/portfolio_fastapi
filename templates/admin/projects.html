@@ -1,0 +1,79 @@
+{% extends "admin/base.html" %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-6">Manage <span class="gradient-text">Projects</span></h1>
+
+<!-- Add Project -->
+<form action="/admin/projects" method="POST" enctype="multipart/form-data" class="bg-darker border border-slate-800 rounded-2xl p-6 mb-8 space-y-4">
+    <h2 class="text-lg font-semibold text-primary">Add New Project</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <input type="text" name="name" placeholder="Project Name *" required maxlength="200" class="md:col-span-2 p-3 rounded-lg contact-input">
+        <input type="number" name="order" value="{{ next_order }}" min="0" required placeholder="Order" class="p-3 rounded-lg contact-input">
+    </div>
+    <textarea name="description" rows="3" placeholder="Project Description *" required class="w-full p-3 rounded-lg contact-input"></textarea>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input type="url" name="live_link" placeholder="Live Demo URL (optional)" class="p-3 rounded-lg contact-input">
+        <input type="url" name="github_link" placeholder="GitHub Repo URL (optional)" class="p-3 rounded-lg contact-input">
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+        <input type="text" name="technologies" placeholder="Technologies (comma-separated, order preserved, e.g. Python, FastAPI, PostgreSQL)" class="p-3 rounded-lg contact-input">
+        <div>
+            <label class="block text-xs text-slate-400 mb-1">Project Image</label>
+            <input type="file" name="image" accept=".png,.jpg,.jpeg,.webp,.gif" class="text-xs text-slate-300">
+        </div>
+    </div>
+    <button type="submit" class="px-6 py-2.5 rounded-full btn-primary text-sm font-medium">
+        <i class="fas fa-plus mr-1"></i>Add Project
+    </button>
+</form>
+
+<!-- Active Technologies summary (auto-cleaned when orphaned) -->
+{% if technologies %}
+<div class="mb-6 p-4 bg-darker border border-slate-800 rounded-xl">
+    <p class="text-xs uppercase tracking-wider text-slate-400 mb-2">Active Technologies in Database ({{ technologies | length }}) — unused tags are auto-cleaned</p>
+    <div class="flex flex-wrap gap-2">
+        {% for tech in technologies %}
+        <span class="px-2.5 py-1 bg-slate-800 rounded-full text-xs text-slate-300">{{ tech.name }}</span>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- List -->
+<div class="space-y-6">
+    {% for project in projects %}
+    <div class="bg-darker border border-slate-800 rounded-2xl p-6">
+        <form action="/admin/projects/{{ project.id }}/update" method="POST" enctype="multipart/form-data" class="space-y-4">
+            <div class="flex flex-col md:flex-row gap-5">
+                <div class="md:w-44 shrink-0">
+                    {% if project.image %}
+                    <img src="{{ media_url(project.image) }}" alt="{{ project.name }}" class="w-full h-28 object-cover rounded-lg border border-slate-700 mb-2">
+                    {% else %}
+                    <div class="w-full h-28 rounded-lg bg-slate-800 flex items-center justify-center text-slate-500 mb-2">No Image</div>
+                    {% endif %}
+                    <input type="file" name="image" accept=".png,.jpg,.jpeg,.webp,.gif" class="text-xs text-slate-400 w-full">
+                </div>
+                <div class="flex-1 space-y-3">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                        <input type="text" name="name" value="{{ project.name }}" required maxlength="200" class="md:col-span-3 p-2.5 rounded-lg contact-input text-sm">
+                        <input type="number" name="order" value="{{ project.order }}" min="0" required class="p-2.5 rounded-lg contact-input text-sm" title="Order">
+                    </div>
+                    <textarea name="description" rows="2" required class="w-full p-2.5 rounded-lg contact-input text-sm">{{ project.description }}</textarea>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <input type="url" name="live_link" value="{{ project.live_link }}" placeholder="Live Demo URL" class="p-2.5 rounded-lg contact-input text-sm">
+                        <input type="url" name="github_link" value="{{ project.github_link }}" placeholder="GitHub URL" class="p-2.5 rounded-lg contact-input text-sm">
+                    </div>
+                    <input type="text" name="technologies" value="{{ project.technologies | map(attribute='name') | join(', ') }}" placeholder="Comma-separated technologies" class="w-full p-2.5 rounded-lg contact-input text-sm">
+                </div>
+            </div>
+            <div class="flex items-center gap-3 pt-1">
+                <button type="submit" class="px-4 py-2 rounded-lg bg-primary/20 text-primary hover:bg-primary/30 text-sm font-medium">Save Project</button>
+                <button type="submit" formaction="/admin/projects/{{ project.id }}/delete" onclick="return confirm('Delete this project and its image?')" class="px-4 py-2 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-sm">Delete</button>
+            </div>
+        </form>
+    </div>
+    {% else %}
+    <p class="text-slate-400">No projects added yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

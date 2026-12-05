@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% block title %}Skills{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-6">Manage <span class="gradient-text">Skills</span></h1>
+
+<!-- Add Skill -->
+<form action="/admin/skills" method="POST" class="bg-darker border border-slate-800 rounded-2xl p-6 mb-8">
+    <h2 class="text-lg font-semibold text-primary mb-4">Add New Skill</h2>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+        <input type="text" name="name" placeholder="Skill Name *" required maxlength="100" class="md:col-span-2 p-3 rounded-lg contact-input">
+        <input type="number" name="percentage" placeholder="Percentage (0-100) *" min="0" max="100" required class="p-3 rounded-lg contact-input">
+        <input type="number" name="order" value="{{ next_order }}" min="0" required placeholder="Order" class="p-3 rounded-lg contact-input">
+    </div>
+    <button type="submit" class="mt-4 px-6 py-2.5 rounded-full btn-primary text-sm font-medium">
+        <i class="fas fa-plus mr-1"></i>Add Skill
+    </button>
+</form>
+
+<!-- List -->
+<div class="space-y-3">
+    {% for skill in skills %}
+    <div class="bg-darker border border-slate-800 rounded-xl p-4">
+        <form action="/admin/skills/{{ skill.id }}/update" method="POST" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+            <input type="text" name="name" value="{{ skill.name }}" required maxlength="100" class="md:col-span-5 p-2.5 rounded-lg contact-input text-sm">
+            <div class="md:col-span-2 flex items-center gap-2">
+                <input type="number" name="percentage" value="{{ skill.percentage }}" min="0" max="100" required class="w-full p-2.5 rounded-lg contact-input text-sm">
+                <span class="text-slate-400 text-sm">%</span>
+            </div>
+            <input type="number" name="order" value="{{ skill.order }}" min="0" required class="md:col-span-2 p-2.5 rounded-lg contact-input text-sm" title="Display Order">
+            <div class="md:col-span-3 flex gap-2 justify-end">
+                <button type="submit" class="px-3.5 py-2 rounded-lg bg-primary/20 text-primary hover:bg-primary/30 text-sm">Save</button>
+                <button type="submit" formaction="/admin/skills/{{ skill.id }}/delete" onclick="return confirm('Delete this skill?')" class="px-3.5 py-2 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-sm">Delete</button>
+            </div>
+        </form>
+    </div>
+    {% else %}
+    <p class="text-slate-400">No skills added yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

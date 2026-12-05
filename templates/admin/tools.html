@@ -1,0 +1,43 @@
+{% extends "admin/base.html" %}
+{% block title %}Tools{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-6">Manage <span class="gradient-text">Tools</span></h1>
+
+<!-- Add Tool -->
+<form action="/admin/tools" method="POST" enctype="multipart/form-data" class="bg-darker border border-slate-800 rounded-2xl p-6 mb-8 space-y-4">
+    <h2 class="text-lg font-semibold text-primary">Add New Tool</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+        <input type="text" name="name" placeholder="Tool Name *" required maxlength="100" class="p-3 rounded-lg contact-input">
+        <input type="number" name="order" value="{{ next_order }}" min="0" required placeholder="Order" class="p-3 rounded-lg contact-input">
+        <input type="file" name="image" accept=".svg,.png,.jpg,.jpeg" required class="text-xs text-slate-300">
+    </div>
+    <p class="text-xs text-slate-400">Allowed icon formats: SVG, PNG, JPG, JPEG.</p>
+    <button type="submit" class="px-6 py-2.5 rounded-full btn-primary text-sm font-medium">
+        <i class="fas fa-plus mr-1"></i>Add Tool
+    </button>
+</form>
+
+<!-- List -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    {% for tool in tools %}
+    <div class="bg-darker border border-slate-800 rounded-xl p-4">
+        <form action="/admin/tools/{{ tool.id }}/update" method="POST" enctype="multipart/form-data" class="space-y-3">
+            <div class="flex items-center gap-4">
+                <img src="{{ media_url(tool.image) }}" alt="{{ tool.name }}" class="w-10 h-10 object-contain shrink-0 bg-slate-800 p-1.5 rounded-lg">
+                <input type="text" name="name" value="{{ tool.name }}" required maxlength="100" class="flex-1 p-2 rounded-lg contact-input text-sm">
+                <input type="number" name="order" value="{{ tool.order }}" min="0" required class="w-20 p-2 rounded-lg contact-input text-sm" title="Order">
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+                <input type="file" name="image" accept=".svg,.png,.jpg,.jpeg" class="text-xs text-slate-400 max-w-[200px]">
+                <div class="flex gap-2">
+                    <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-primary/20 text-primary hover:bg-primary/30 text-sm">Save</button>
+                    <button type="submit" formaction="/admin/tools/{{ tool.id }}/delete" onclick="return confirm('Delete this tool and its icon file?')" class="px-3.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-sm">Delete</button>
+                </div>
+            </div>
+        </form>
+    </div>
+    {% else %}
+    <p class="text-slate-400">No tools added yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}
