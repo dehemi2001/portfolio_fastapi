@@ -381,7 +381,7 @@
     </section>
 
     <!-- Footer -->
-    <footer class="bg-darker py-12">
+    <footer class="bg-darker pt-12 pb-24 sm:pb-12">
         <div class="container mx-auto px-6">
             <div class="flex flex-col md:flex-row justify-between items-center">
                 <div class="mb-6 md:mb-0">
@@ -413,11 +413,12 @@
                 </div>
             </div>
 
-            <div class="border-t border-slate-800 mt-8 pt-8 flex flex-col sm:flex-row justify-between items-center text-slate-500 text-sm gap-2">
+            <div class="border-t border-slate-800 mt-8 pt-8 flex flex-col items-center justify-center text-center text-slate-500 text-sm gap-2">
                 <p>Made with <i class="fas fa-heart text-red-500"></i> and lots of <i
                         class="fas fa-coffee text-amber-500"></i></p>
-                <div class="flex space-x-4">
+                <div class="flex items-center justify-center space-x-4">
                     <a href="/admin" class="hover:text-primary transition">Admin</a>
+                    <span class="text-slate-700">&bull;</span>
                     <a href="/docs" class="hover:text-primary transition">API Docs</a>
                 </div>
             </div>
@@ -426,7 +427,7 @@
 
     <!-- Back to Top Button -->
     <button id="back-to-top"
-        class="fixed bottom-8 right-8 w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white shadow-lg hidden" aria-label="Back to top">
+        class="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-40 w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white shadow-lg hover:bg-sky-400 transition hidden" aria-label="Back to top">
         <i class="fas fa-arrow-up"></i>
     </button>
     <script src="/static/js/script.js"></script>
