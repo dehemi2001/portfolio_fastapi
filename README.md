@@ -38,13 +38,33 @@ Open:
 - Admin Panel: `http://127.0.0.1:8000/admin` (default login: `dehemi` / `changeme123`)
 - API Docs (Swagger UI): `http://127.0.0.1:8000/docs`
 
+## Database Migrations (Alembic)
+
+Alembic is configured in `alembic.ini` and `alembic/env.py` to read `DATABASE_URL` from `.env` (`app/config.py`) and auto-detect model changes from `app/models.py` (with `render_as_batch=True` for SQLite compatibility and native DDL for PostgreSQL).
+
+| Django Command | FastAPI / Alembic Equivalent |
+| --- | --- |
+| `python manage.py makemigrations -n "..."` | `alembic revision --autogenerate -m "describe change"` |
+| `python manage.py migrate` | `alembic upgrade head` |
+| `python manage.py showmigrations` | `alembic history` / `alembic current` |
+| Roll back one migration | `alembic downgrade -1` |
+| Check for unmigrated model changes | `alembic check` |
+
 ## Switching to PostgreSQL
 
-Install `psycopg[binary]` and set `DATABASE_URL` in `.env`:
-
-```env
-DATABASE_URL=postgresql+psycopg://user:password@localhost:5432/portfolio_db
-```
+1. Install the PostgreSQL driver:
+   ```powershell
+   pip install "psycopg[binary]"
+   ```
+2. Set `DATABASE_URL` in `.env`:
+   ```env
+   DATABASE_URL=postgresql+psycopg://user:password@localhost:5432/portfolio_db
+   ```
+3. Run migrations and (optionally) seed initial data:
+   ```powershell
+   alembic upgrade head
+   python -m app.seed
+   ```
 
 ## Running Tests
 

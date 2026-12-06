@@ -316,3 +316,49 @@ def test_admin_dashboard_auth_and_cv_upload(client):
     assert "Senior Software Engineer" in home.text
     assert "https://github.com/dehemi" in home.text
     assert "Download CV" in home.text
+
+
+def test_alembic_upgrade_downgrade_roundtrip(tmp_path: Path):
+    from alembic import command
+    from alembic.config import Config
+    from sqlalchemy import inspect as sa_inspect
+
+    from app.config import BASE_DIR
+
+    db_file = tmp_path / "alembic_roundtrip.db"
+    db_url = f"sqlite:///{db_file.as_posix()}"
+
+    alembic_cfg = Config(str(BASE_DIR / "alembic.ini"))
+    alembic_cfg.set_main_option("sqlalchemy.url", db_url)
+
+    # Upgrade to head on fresh DB
+    command.upgrade(alembic_cfg, "head")
+    eng = create_db_engine(db_url)
+    tables = set(sa_inspect(eng).get_table_names())
+    expected = {
+        "users",
+        "user_profiles",
+        "experiences",
+        "skills",
+        "tools",
+        "technologies",
+        "projects",
+        "project_technologies",
+        "contacts",
+        "alembic_version",
+    }
+    assert expected.issubset(tables)
+    eng.dispose()
+
+    # Downgrade to base and verify application tables are dropped
+    command.downgrade(alembic_cfg, "base")
+    eng = create_db_engine(db_url)
+    remaining = set(sa_inspect(eng).get_table_names()) - {"alembic_version"}
+    assert remaining == set()
+    eng.dispose()
+
+    # Re-upgrade to head
+    command.upgrade(alembic_cfg, "head")
+    eng = create_db_engine(db_url)
+    assert expected.issubset(set(sa_inspect(eng).get_table_names()))
+    eng.dispose()
