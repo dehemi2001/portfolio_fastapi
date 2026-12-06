@@ -10,7 +10,6 @@ from app.models import Experience, Project, Skill, Tool, User, UserProfile
 from app.security import hash_password
 
 SEED_ASSETS_DIR = BASE_DIR / "seed_assets"
-LEGACY_IMAGES_DIR = BASE_DIR / "images"
 
 SEED_USER = {
     "first_name": "Dehemi",
@@ -253,10 +252,9 @@ SEED_PROJECTS: list[dict[str, object]] = [
 def _copy_if_exists(filename: str, subdir: str, *, overwrite: bool = False) -> str:
     if not filename:
         return ""
-    for base_dir in (SEED_ASSETS_DIR, LEGACY_IMAGES_DIR):
-        src = base_dir / filename
-        if src.is_file():
-            return copy_local_file_to_media(src, subdir, overwrite=overwrite)
+    src = SEED_ASSETS_DIR / filename
+    if src.is_file():
+        return copy_local_file_to_media(src, subdir, overwrite=overwrite)
     return ""
 
 
