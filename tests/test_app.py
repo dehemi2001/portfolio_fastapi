@@ -7,8 +7,8 @@ from sqlalchemy.orm import sessionmaker
 from app.config import settings
 from app.database import Base, create_db_engine, get_db
 from app.main import app
-from app.models import Technology
-from app.seed import seed_if_empty
+from app.models import Contact, Technology, User
+from app.seed import seed_if_empty, sync_seed_data
 
 
 @pytest.fixture()
@@ -79,13 +79,15 @@ def test_public_api_portfolio_and_contact(client):
     assert res.status_code == 200
     data = res.json()
     assert data["user"]["username"] == settings.ADMIN_USERNAME
+    assert data["profile"]["github"] == "https://github.com/dehemi2001"
+    assert data["profile"]["cv"] == "cvs/cv.pdf"
     assert len(data["experiences"]) == 4
     assert len(data["skills"]) == 15
     assert len(data["tools"]) == 16
-    assert len(data["projects"]) == 4
+    assert len(data["projects"]) == 6
     # Verify ordered technologies preserved
     first_project_techs = [t["name"] for t in data["projects"][0]["technologies"]]
-    assert first_project_techs[:4] == ["Python", "Django", "Postgresql", "HTML"]
+    assert first_project_techs[:4] == ["Python", "FastAPI", "Postgresql", "HTML"]
 
     # Submit contact via REST API
     c_res = test_client.post(
@@ -382,3 +384,59 @@ def test_settings_dev_sqlite_and_prod_postgres():
     )
     assert prod.DATABASE_URL == "postgresql+psycopg://master:Password%40123@127.0.0.1:5432/portfolio_fastapi"
     assert prod.cookie_secure is True
+
+
+def test_sync_seed_data_updates_existing_db_and_preserves_password_and_contacts(client):
+    test_client, SessionFactory, media_dir = client
+
+    with SessionFactory() as db:
+        user = db.query(User).filter(User.username == settings.ADMIN_USERNAME).first()
+        assert user is not None
+        original_hash = user.password_hash
+
+        # Simulate stale production data + a real visitor contact message
+        user.profile.github = ""
+        user.profile.about_me = "Old bio"
+        db.add(
+            Contact(
+                user_profile_id=user.profile.id,
+                name="Production Visitor",
+                email="visitor@example.com",
+                subject="Hello",
+                message="Keep me!",
+            )
+        )
+        db.commit()
+
+        # Run sync twice to ensure both update and idempotency work without deleting active media
+        assert sync_seed_data(db) == "updated"
+        assert sync_seed_data(db) == "updated"
+
+        db.expire_all()
+        refreshed_user = db.query(User).filter(User.username == settings.ADMIN_USERNAME).first()
+        assert refreshed_user is not None
+        assert refreshed_user.password_hash == original_hash
+
+        profile = refreshed_user.profile
+        assert profile is not None
+        assert profile.github == "https://github.com/dehemi2001"
+        assert "Python/FastAPI" in profile.about_me
+        assert len(profile.contacts) == 1
+        assert profile.contacts[0].name == "Production Visitor"
+        assert len(profile.experiences) == 4
+        assert len(profile.skills) == 15
+        assert len(profile.tools) == 16
+        assert len(profile.projects) == 6
+
+        # Every media file referenced by the synced database must exist on disk
+        for rel in (profile.image1, profile.image2, profile.cv):
+            assert rel and (media_dir / rel).is_file(), f"Missing profile media: {rel}"
+        for tool in profile.tools:
+            assert tool.image and (media_dir / tool.image).is_file(), f"Missing tool media: {tool.image}"
+        for project in profile.projects:
+            assert project.image and (media_dir / project.image).is_file(), f"Missing project media: {project.image}"
+
+    # Verify CV download endpoint serves the seeded PDF
+    cv_resp = test_client.get("/cv")
+    assert cv_resp.status_code == 200
+    assert cv_resp.content.startswith(b"%PDF")

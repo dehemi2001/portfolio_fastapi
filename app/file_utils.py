@@ -86,13 +86,19 @@ def save_upload_file(
     return f"{subdir.strip('/')}/{filename}"
 
 
-def copy_local_file_to_media(source: Path, subdir: str, target_name: str | None = None) -> str:
+def copy_local_file_to_media(
+    source: Path,
+    subdir: str,
+    target_name: str | None = None,
+    *,
+    overwrite: bool = False,
+) -> str:
     """Helper used by seeding to copy existing assets into MEDIA_ROOT/<subdir>."""
     target_dir = Path(settings.MEDIA_ROOT) / subdir
     target_dir.mkdir(parents=True, exist_ok=True)
     dest_name = target_name or source.name
     dest_path = target_dir / dest_name
-    if not dest_path.exists():
+    if overwrite or not dest_path.exists():
         shutil.copy2(source, dest_path)
     return f"{subdir.strip('/')}/{dest_name}"
 
