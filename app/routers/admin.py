@@ -90,6 +90,7 @@ def admin_login_submit(
         value=create_session_token(user.id),
         max_age=settings.SESSION_MAX_AGE,
         httponly=True,
+        secure=settings.cookie_secure,
         samesite="lax",
     )
     return response

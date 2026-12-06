@@ -362,3 +362,23 @@ def test_alembic_upgrade_downgrade_roundtrip(tmp_path: Path):
     eng = create_db_engine(db_url)
     assert expected.issubset(set(sa_inspect(eng).get_table_names()))
     eng.dispose()
+
+
+def test_settings_dev_sqlite_and_prod_postgres():
+    from app.config import Settings
+
+    dev = Settings(_env_file=None, ENVIRONMENT="development")
+    assert dev.DATABASE_URL.startswith("sqlite:///")
+    assert dev.cookie_secure is False
+
+    prod = Settings(
+        _env_file=None,
+        ENVIRONMENT="production",
+        DB_HOST="127.0.0.1",
+        DB_PORT=5432,
+        DB_NAME="portfolio_fastapi",
+        DB_USER="master",
+        DB_PASSWORD="Password@123",
+    )
+    assert prod.DATABASE_URL == "postgresql+psycopg://master:Password%40123@127.0.0.1:5432/portfolio_fastapi"
+    assert prod.cookie_secure is True

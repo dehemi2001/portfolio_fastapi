@@ -15,7 +15,12 @@ NAMING_CONVENTION = {
 def create_db_engine(database_url: str):
     is_sqlite = database_url.startswith("sqlite")
     connect_args = {"check_same_thread": False} if is_sqlite else {}
-    db_engine = create_engine(database_url, connect_args=connect_args, future=True)
+    db_engine = create_engine(
+        database_url,
+        connect_args=connect_args,
+        pool_pre_ping=not is_sqlite,
+        future=True,
+    )
 
     if is_sqlite:
         @event.listens_for(db_engine, "connect")
