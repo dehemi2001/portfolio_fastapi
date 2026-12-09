@@ -9,3 +9,4 @@ portfolio.db
 *.db
 media/
 !media/.gitkeep
+.vscode/
